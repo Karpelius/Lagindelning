@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="sv">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Slumpgenerator för lagindelning av Karpelius</title>
+
+  <!-- Google Fonts: Roboto & Roboto Bold -->
+  <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;700&display=swap" rel="stylesheet">
+
+  <style>
+    :root{
+      --bg-img: url('https://cdn.pixabay.com/photo/2019/10/06/10/03/team-4529717_1280.jpg');
+      --card-bg: rgba(255,255,255,0.92);
+      --muted: #6b7280;
+      --accent: #2563eb;
+      --accent-2: #16a34a;
+      --danger: #dc2626;
+      --shadow: 0 10px 20px rgba(0,0,0,0.18), 0 6px 6px rgba(0,0,0,0.12);
+      --radius: 18px;
+      --space: 14px;
+    }
+
+    * { box-sizing: border-box; }
+    body{
+      margin: 0;
+      font-family: 'Roboto', system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji","Segoe UI Emoji";
+      background-image: var(--bg-img);
+      background-size: cover;
+      background-position: center;
+      min-height: 100vh;
+      color: #111827;
+    }
+    .overlay{
+      backdrop-filter: blur(4px) brightness(0.98);
+      min-height: 100vh;
+      padding: 24px;
+    }
+    .container{
+      max-width: 1100px;
+      margin: 0 auto;
+    }
+    header{
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      padding: 22px;
+      box-shadow: var(--shadow);
+      margin-bottom: 20px;
+    }
+    h1{
+      margin: 0 0 6px 0;
+      font-weight: 700; /* Roboto Bold */
+      letter-spacing: 0.2px;
+    }
+    p.sub{
+      margin: 0;
+      color: var(--muted);
+      font-size: 0.98rem;
+    }
+
+    .grid{
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 16px;
+    }
+    @media (min-width: 900px){
+      .grid{
+        grid-template-columns: 320px 1fr;
+      }
+    }
+
+    .card{
+      background: var(--card-bg);
+      border-radius: var(--radius);
+      box-shadow: var(--shadow);
+      padding: 18px;
+    }
+
+    label{
+      font-weight: 700;
+      display: block;
+      margin-bottom: 6px;
+    }
+    input[type="number"], textarea{
+      width: 100%;
+      border: 1px solid #e5e7eb;
+      border-radius: 12px;
+      padding: 12px 14px;
+      font: inherit;
+      background: #fff;
+      outline: none;
+      transition: box-shadow .15s ease, border-color .15s ease;
+    }
+    input[type="number"]:focus, textarea:focus{
+      border-color: var(--accent);
+      box-shadow: 0 0 0 3px rgba(37,99,235,0.15);
+    }
+    textarea{
+      min-height: 120px;
+      resize: vertical;
+      line-height: 1.35;
+    }
+    small.hint{
+      display: block;
+      color: var(--muted);
+      margin-top: 6px;
+      font-size: 0.9rem;
+    }
+
+    .btn{
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      border: none;
+      border-radius: 999px;
+      padding: 12px 18px;
+      font-weight: 700;
+      cursor: pointer;
+      transition: transform .06s ease, box-shadow .15s ease, filter .15s ease;
+      user-select: none;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .btn:active{ transform: translateY(1px) scale(0.997); }
+
+    .btn-primary{
+      background: linear-gradient(180deg, #3b82f6, #2563eb);
+      color: #fff;
+      box-shadow: 0 14px 24px rgba(37, 99, 235, 0.35);
+    }
+    .btn-primary:hover{ filter: brightness(1.02); }
+
+    .btn-success{
+      background: linear-gradient(180deg, #22c55e, #16a34a);
+      color: #fff;
+      box-shadow: 0 14px 24px rgba(22, 163, 74, 0.35);
+    }
+    .btn-success:hover{ filter: brightness(1.02); }
+
+    .actions{
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+
+    .teams{
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(240px, 1fr));
+      gap: 14px;
+    }
+    .team{
+      background: #ffffff;
+      border-radius: 14px;
+      border: 1px solid #e5e7eb;
+      padding: 14px;
+    }
+    .team h3{
+      margin: 0 0 10px 0;
+      font-weight: 700;
+    }
+    .team ul{
+      margin: 0;
+      padding-left: 18px;
+      line-height: 1.6;
+    }
+    .leader{
+      font-weight: 700;
+    }
+    .error{
+      background: #fee2e2;
+      color: #7f1d1d;
+      border: 1px solid #fecaca;
+      padding: 10px 12px;
+      border-radius: 12px;
+      margin-top: 8px;
+    }
+    .footer-space{
+      height: 12px;
+    }
+  </style>
+</head>
+<body>
+  <div class="overlay">
+    <div class="container">
+
+      <header class="card">
+        <h1>Slumpgenerator för lagindelning av Karpelius</h1>
+        <p class="sub">Fördela lagledare och lagmedlemmar slumpmässigt och så jämnt som möjligt.</p>
+      </header>
+
+      <div class="grid">
+        <!-- Formulär -->
+        <section class="card" aria-labelledby="formTitle">
+          <h2 id="formTitle" style="margin-top:0;">Inställningar</h2>
+
+          <div style="display:grid; gap:12px;">
+            <div>
+              <label for="numTeams">Ange antal lag</label>
+              <input id="numTeams" type="number" min="1" step="1" placeholder="t.ex. 4" />
+              <small class="hint">Ange hur många lag som ska skapas.</small>
+            </div>
+
+            <div>
+              <label for="leaders">Ange personer som ska vara lagledare (separera med kommatecken)</label>
+              <textarea id="leaders" placeholder="t.ex. Alexandra, Anna, Cilla"></textarea>
+              <small class="hint"><strong>Tips:</strong> Vill du att lagledare väljs slumpvis, lämna detta fält tomt och skriv in alla namn i fältet för lagmedlemmar.</small>
+            </div>
+
+            <div>
+              <label for="members">Ange lagmedlemmar (separera med kommatecken)</label>
+              <textarea id="members" placeholder="t.ex. Jonas, Josephine, Jörgen, Karin"></textarea>
+              <small class="hint">Du kan skriva in alla personer här om du vill att lagledare ska slumpas fram.</small>
+            </div>
+
+            <div class="actions">
+              <button id="generateBtn" class="btn btn-primary" title="Generera lag med slumpmässig och jämn fördelning">🎲 Generera lag</button>
+              <button id="exportBtn" class="btn btn-success" style="display:none;" title="Exportera de skapade lagen till kalkylblad (CSV)">📤 Exportera till kalkylblad</button>
+            </div>
+
+            <div id="errorBox" class="error" style="display:none;"></div>
+          </div>
+        </section>
+
+        <!-- Resultat -->
+        <section class="card" aria-labelledby="resultTitle">
+          <h2 id="resultTitle" style="margin-top:0;">Resultat</h2>
+          <div id="results" class="teams" aria-live="polite"></div>
+          <div class="footer-space"></div>
+        </section>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // --- Hjälpfunktioner ---
+    const byId = (id) => document.getElementById(id);
+
+    function parseNames(raw){
+      // Dela på kommatecken, trimma, ta bort tomma. Behåll originalskiftläge.
+      if(!raw) return [];
+      return raw
+        .split(",")
+        .map(s => s.trim())
+        .filter(s => s.length > 0);
+    }
+
+    function shuffle(array){
+      // Fisher–Yates
+      for(let i = array.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [array[i], array[j]] = [array[j], array[i]];
+      }
+      return array;
+    }
+
+    function uniquePreserveOrder(arr){
+      const seen = new Set();
+      const out = [];
+      for(const name of arr){
+        if(!seen.has(name.toLowerCase())){ // case-insensitive för dubletter
+          seen.add(name.toLowerCase());
+          out.push(name);
+        }
+      }
+      return out;
+    }
+
+    function showError(msg){
+      const box = byId('errorBox');
+      box.textContent = msg;
+      box.style.display = 'block';
+    }
+    function clearError(){
+      const box = byId('errorBox');
+      box.textContent = '';
+      box.style.display = 'none';
+    }
+
+    function renderTeams(teams){
+      const results = byId('results');
+      results.innerHTML = '';
+      teams.forEach((team, idx) => {
+        const div = document.createElement('div');
+        div.className = 'team';
+
+        const h3 = document.createElement('h3');
+        h3.textContent = `Lag ${idx + 1}`;
+        div.appendChild(h3);
+
+        const ul = document.createElement('ul');
+
+        team.forEach((personObj, i) => {
+          const li = document.createElement('li');
+          if(personObj.isLeader){
+            li.innerHTML = `<span class="leader">${escapeHtml(personObj.name)} (lagledare)</span>`;
+          }else{
+            li.textContent = personObj.name;
+          }
+          ul.appendChild(li);
+        });
+
+        // Om lag saknar medlemmar, visa en mild indikation
+        if(team.length === 0){
+          const li = document.createElement('li');
+          li.style.color = '#9ca3af';
+          li.textContent = '— (inget namn tilldelat)';
+          ul.appendChild(li);
+        }
+
+        div.appendChild(ul);
+        results.appendChild(div);
+      });
+
+      // Visa exportknapp om vi har något att exportera
+      byId('exportBtn').style.display = teams.length ? 'inline-flex' : 'none';
+    }
+
+    function escapeHtml(str){
+      return str.replace(/[&<>"']/g, (m) => ({
+        '&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'
+      }[m]));
+    }
+
+    // --- Kärnlogik: generera lag ---
+    function generateTeams(){
+      clearError();
+
+      const numTeams = parseInt(byId('numTeams').value, 10);
+      let leaders = uniquePreserveOrder(parseNames(byId('leaders').value));
+      let members = uniquePreserveOrder(parseNames(byId('members').value));
+
+      if(!numTeams || numTeams < 1){
+        showError('Ange ett heltal större än 0 för antal lag.');
+        return null;
+      }
+
+      // Ta bort eventuella dubbletter mellan ledare och medlemmar (prioritera ledare)
+      const leaderLower = new Set(leaders.map(n => n.toLowerCase()));
+      members = members.filter(n => !leaderLower.has(n.toLowerCase()));
+
+      // Om inga namn alls angivna
+      if(leaders.length === 0 && members.length === 0){
+        showError('Du har inte angett några personer. Fyll i minst ett namn i någon av rutorna.');
+        return null;
+      }
+
+      // Om ledarlistan är tom: slumpa fram exakt numTeams ledare från medlemmarna (om möjligt)
+      if(leaders.length === 0){
+        if(members.length < numTeams){
+          // Färre personer än lag – vi gör ändå vårt bästa: välj så många ledare som möjligt
+          // (resten av lagen blir utan ledare)
+          shuffle(members);
+          leaders = members.splice(0, Math.max(0, Math.min(members.length, numTeams)));
+        } else {
+          shuffle(members);
+          leaders = members.splice(0, numTeams);
+        }
+      }
+
+      // Om ledare färre än antal lag, fyll upp med slumpmässiga ledare från återstående medlemmar
+      if(leaders.length < numTeams){
+        const need = numTeams - leaders.length;
+        shuffle(members);
+        const take = members.splice(0, Math.min(need, members.length));
+        leaders = leaders.concat(take);
+      }
+
+      // Om ledare fler än antal lag: det tillåter vi inte (det blir otydligt)
+      if(leaders.length > numTeams){
+        showError(`Du har angett fler lagledare (${leaders.length}) än antal lag (${numTeams}). Minska antalet lagledare eller öka antalet lag.`);
+        return null;
+      }
+
+      // Initiera lag
+      const teams = Array.from({ length: numTeams }, () => []);
+
+      // Slumpa ordningen på ledare och placera en per lag (överst)
+      shuffle(leaders);
+      leaders.forEach((leaderName, i) => {
+        teams[i].push({ name: leaderName, isLeader: true });
+      });
+
+      // Slumpa medlemmar och fördela round-robin för så jämna lag som möjligt
+      shuffle(members);
+      let t = 0;
+      for(const m of members){
+        teams[t].push({ name: m, isLeader: false });
+        t = (t + 1) % numTeams;
+      }
+
+      // Spara senaste resultatet globalt för export
+      window.__latestTeams = teams;
+      renderTeams(teams);
+      return teams;
+    }
+
+    // --- Export till CSV (kalkylblad) ---
+    function exportToCsv(){
+      const teams = window.__latestTeams || [];
+      if(!teams.length){
+        showError('Det finns inga lag att exportera ännu.');
+        return;
+      }
+
+      // Bygg kolumnvis: [ "Lag 1", "Lag 2", ... ] i första raden
+      const headers = teams.map((_, i) => `Lag ${i+1}`);
+      // Konvertera team till rena namn, säkerställ att lagledare står först med "(lagledare)"
+      const columns = teams.map(team => {
+        const names = team.map(p => p.isLeader ? `${p.name} (lagledare)` : p.name);
+        return names;
+      });
+
+      // Vi vill ha rubrik överst, sedan rader. Hitta maxhöjd.
+      const maxLen = Math.max(...columns.map(col => col.length));
+      const rows = [];
+
+      // Rad 0: headers
+      rows.push(headers);
+
+      // Efterföljande rader: element radvis från varje kolumn, fyll med tomt om saknas
+      for(let r = 0; r < maxLen; r++){
+        const row = columns.map(col => col[r] || '');
+        rows.push(row);
+      }
+
+      // CSV med UTF-8 BOM (för Excel-kompatibilitet), enkel citat-escaping
+      const csv = '\uFEFF' + rows.map(row =>
+        row.map(cell => {
+          const s = String(cell ?? '');
+          if(s.includes('"') || s.includes(',') || s.includes('\n')){
+            return `"${s.replace(/"/g, '""')}"`;
+          }
+          return s;
+        }).join(',')
+      ).join('\n');
+
+      const blob = new Blob([csv], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = 'lagindelning.csv';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+      URL.revokeObjectURL(url);
+    }
+
+    // --- Händelser ---
+    byId('generateBtn').addEventListener('click', () => {
+      const result = generateTeams();
+      if(result){ /* allt ok */ }
+    });
+
+    byId('exportBtn').addEventListener('click', exportToCsv);
+  </script>
+</body>
+</html>
